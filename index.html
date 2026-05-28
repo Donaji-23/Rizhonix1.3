@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131c">
+  <meta name="description" content="Panel Rizhonix para monitoreo de captación ambiental, fertirrigación, riego y energía solar.">
+  <title>Rizhonix | Panel de Control</title>
+  <link rel="icon" type="image/png" href="logo-rizhonix.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="logo-rizhonix.png" alt="Rizhonix">
+      <div>
+        <strong>RIZHONIX</strong>
+        <small>Panel de control</small>
+      </div>
+    </div>
+    <nav class="navigation">
+      <button class="nav-button active" data-page="resumen"><span>⌂</span>Resumen</button>
+      <button class="nav-button" data-page="agua"><span>♧</span>Agua</button>
+      <button class="nav-button" data-page="fertirrigacion"><span>⚗</span>Fertirrigación</button>
+      <button class="nav-button" data-page="energia"><span>ϟ</span>Energía</button>
+      <button class="nav-button" data-page="riego"><span>♨</span>Riego</button>
+      <button class="nav-button" data-page="sensores"><span>◌</span>Sensores</button>
+      <button class="nav-button" data-page="historial"><span>▤</span>Historial</button>
+      <button class="nav-button" data-page="configuracion"><span>⚙</span>Configuración</button>
+    </nav>
+    <section class="system-condition">
+      <p>ESTADO DEL SISTEMA</p>
+      <div class="status-ring" id="overallRing">✓</div>
+      <strong id="overallText">OPERANDO</strong>
+      <small id="overallSub">Captación activa y control conectado</small>
+    </section>
+  </aside>
+
+  <header class="header">
+    <button class="menu" id="menuButton" aria-label="Abrir menú">☰</button>
+    <div class="screen-label">
+      <p>RIZHONIX · SISTEMA INTELIGENTE</p>
+      <h1 id="pageName">Resumen operativo</h1>
+    </div>
+    <div class="header-info">
+      <span class="online"><i></i>Conectado</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <span class="solar-icon">☀</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- RESUMEN -->
+    <section class="page active" id="resumen">
+      <div class="top-metrics">
+        <article class="value-card blue">
+          <span class="metric-symbol">☁</span><div><label>Humedad ambiental</label><strong id="ambientCard">78%</strong><small>Ambiente</small></div>
+        </article>
+        <article class="value-card blue">
+          <span class="metric-symbol">▣</span><div><label>Agua almacenada</label><strong id="waterCard">8.6 L</strong><small id="waterCardSub">de 20 L</small></div>
+        </article>
+        <article class="value-card blue">
+          <span class="metric-symbol">♧</span><div><label>Producción del ciclo</label><strong id="producedCard">8.6 L</strong><small>Capacidad máx. 20 L</small></div>
+        </article>
+        <article class="value-card green">
+          <span class="metric-symbol">⟳</span><div><label>Ciclo actual</label><strong id="cycleCard">CAPTANDO</strong><small id="cycleSub">Condensador activo</small></div>
+        </article>
+        <article class="value-card green">
+          <span class="metric-symbol">◷</span><div><label>Tiempo estimado</label><strong id="remainingCard">6 h 50 min</strong><small>para llegar a 20 L</small></div>
+        </article>
+      </div>
+
+      <div class="summary-grid">
+        <article class="panel tank-panel">
+          <div class="panel-heading"><h2>Estado del depósito <small>(único tanque)</small></h2><span class="pill active" id="tankPill">Captando</span></div>
+          <div class="tank-layout">
+            <div class="tank">
+              <div class="tank-labels"><span>20 L</span><span>15 L</span><span>10 L</span><span>5 L</span><span>0 L</span></div>
+              <div class="liquid" id="tankLiquid"><div class="liquid-wave"></div></div>
+              <div class="tank-center"><strong id="tankValue">8.6 L</strong><span id="tankPercent">43%</span></div>
+            </div>
+            <div class="tank-readings">
+              <label>Nivel actual</label><strong id="tankReading">8.6 L</strong>
+              <b id="tankReadingPercent">43%</b>
+              <hr>
+              <label>Capacidad máxima</label><p>20 litros</p>
+              <label>Fuente de agua</label><p>Condensador ambiental</p>
+              <label>Paro por nivel alto</label><p id="levelProtection">Disponible</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel cycle-panel">
+          <div class="panel-heading"><h2>Flujo del ciclo</h2><button id="presentationMode" class="text-button">Modo exposición: activo</button></div>
+          <div class="flow">
+            <div class="module on" id="airModule"><span>☁</span><b>Aire húmedo</b><small>Entrada</small></div>
+            <div class="arrow on" id="airArrow"></div>
+            <div class="module on" id="condenserModule"><span>❄</span><b>Condensador</b><small id="condenserLabel">Operando</small></div>
+            <div class="arrow on" id="condArrow"></div>
+            <div class="module water" id="depositModule"><span>♧</span><b>Depósito</b><small id="depositLabel">8.6 L</small></div>
+            <div class="arrow off" id="fertiArrow"></div>
+            <div class="module off" id="fertiModule"><span>⚗</span><b>Fertirrigación</b><small id="fertiFlowLabel">Inactiva</small></div>
+            <div class="arrow off" id="irrigationArrow"></div>
+            <div class="module off" id="irrigationModule"><span>♨</span><b>Riego</b><small id="irrigationFlowLabel">En espera</small></div>
+          </div>
+          <p class="system-message" id="systemMessage">El condensador obtiene humedad del ambiente y almacena agua para el siguiente riego.</p>
+        </article>
+
+        <article class="panel energy-panel">
+          <h2>Energía solar</h2>
+          <div class="gauge">
+            <div class="gauge-fill" id="powerGauge"></div>
+            <div><strong id="solarPower">68 W</strong><small>Potencia actual</small></div>
+          </div>
+          <div class="energy-summary">
+            <div><b id="dailyEnergy">0.92 kWh</b><span>Energía hoy</span></div>
+            <div><b id="voltage">25.6 V</b><span>Voltaje</span></div>
+            <div><b id="batteryAvg">91%</b><span>Baterías</span></div>
+          </div>
+        </article>
+
+        <article class="panel production-panel">
+          <div class="panel-heading"><h2>Producción de agua</h2><span class="legend"><i></i> Ciclo actual</span></div>
+          <svg class="chart" viewBox="0 0 460 230" aria-label="Producción de agua del ciclo">
+            <g class="chart-grid">
+              <line x1="40" y1="28" x2="440" y2="28"/><text x="4" y="33">20 L</text>
+              <line x1="40" y1="78" x2="440" y2="78"/><text x="4" y="83">15 L</text>
+              <line x1="40" y1="128" x2="440" y2="128"/><text x="4" y="133">10 L</text>
+              <line x1="40" y1="178" x2="440" y2="178"/><text x="13" y="183">5 L</text>
+            </g>
+            <path id="productionArea" class="blue-area"></path>
+            <polyline id="productionLine" class="blue-line"></polyline>
+            <g class="chart-label"><text x="40" y="214">0 h</text><text x="170" y="214">4 h</text><text x="302" y="214">8 h</text><text x="411" y="214">12 h</text></g>
+          </svg>
+        </article>
+
+        <article class="panel fertigation-mini">
+          <div class="panel-heading"><h2>Fertirrigación automática</h2><span class="pill waiting" id="fertiStatusPill">Inactiva</span></div>
+          <p class="muted">Dosificación proporcional cuando se activa el riego.</p>
+          <div class="nutrients">
+            <div><label>Nutriente A</label><strong id="nutrientA">100%</strong><span>Macronutrientes</span><i><em id="barA"></em></i></div>
+            <div><label>Nutriente B</label><strong id="nutrientB">100%</strong><span>Micronutrientes</span><i><em id="barB"></em></i></div>
+          </div>
+          <div class="targets"><span>EC objetivo: 1.2 mS/cm</span><span>pH objetivo: 6.0 – 6.5</span></div>
+        </article>
+
+        <article class="panel irrigation-mini">
+          <div class="panel-heading"><h2>Riego por goteo</h2><span class="pill waiting" id="irrigationPill">Inactivo</span></div>
+          <div class="irrigation-content">
+            <span class="drop">♧</span>
+            <div><strong id="irrigationText">Sistema en espera</strong><p id="irrigationDetail">Se activará cuando la humedad del suelo baje a 42%.</p></div>
+          </div>
+          <button id="manualWater" class="primary-button">Activar riego manual</button>
+        </article>
+
+        <article class="panel sensor-panel">
+          <h2>Sensores en tiempo real</h2>
+          <div class="sensors">
+            <div><span>Humedad del suelo</span><b id="soilReading">48%</b></div>
+            <div><span>Temperatura</span><b id="tempReading">27.3 °C</b></div>
+            <div><span>pH del suelo</span><b id="phReading">6.3</b></div>
+            <div><span>Conductividad EC</span><b id="ecReading">1.2 mS/cm</b></div>
+            <div><span>Caudal</span><b id="flowReading">0.0 L/min</b></div>
+          </div>
+        </article>
+
+        <article class="panel level-panel">
+          <h2>Nivel del tanque <small>(ciclo)</small></h2>
+          <svg class="chart" viewBox="0 0 460 220" aria-label="Nivel del tanque">
+            <g class="chart-grid">
+              <line x1="40" y1="30" x2="438" y2="30"/><text x="4" y="34">20 L</text>
+              <line x1="40" y1="102" x2="438" y2="102"/><text x="4" y="106">10 L</text>
+              <line x1="40" y1="176" x2="438" y2="176"/><text x="16" y="180">0 L</text>
+            </g>
+            <line x1="40" y1="30" x2="438" y2="30" class="capacity-line"/>
+            <path id="levelArea" class="green-area"></path>
+            <polyline id="levelLine" class="green-line"></polyline>
+            <g class="chart-label"><text x="40" y="210">Inicio</text><text x="391" y="210">Actual</text></g>
+          </svg>
+        </article>
+
+        <article class="panel event-panel">
+          <div class="panel-heading"><h2>Eventos del sistema</h2><button class="text-button" data-page="historial">Ver historial completo</button></div>
+          <table class="events">
+            <tbody id="summaryEvents"></tbody>
+          </table>
+        </article>
+
+        <article class="panel daily-panel">
+          <h2>Resumen del ciclo</h2>
+          <ul>
+            <li>Agua producida <strong id="reportProduced">8.6 L / 20 L</strong></li>
+            <li>Agua utilizada en riego <strong id="reportUsed">0.0 L</strong></li>
+            <li>Ciclos completados <strong id="reportCycles">0</strong></li>
+            <li>Dosificación aplicada <strong id="reportDose">0 mL</strong></li>
+            <li>Estado energético <strong id="reportEnergy">Estable</strong></li>
+          </ul>
+          <div class="efficiency"><strong id="efficiency">96%</strong><span>Eficiencia del sistema</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- AGUA -->
+    <section class="page" id="agua">
+      <div class="section-header"><div><p class="eyebrow">CAPTACIÓN AMBIENTAL</p><h2>Depósito único del condensador</h2><p>Sin suministro de agua externo; el ciclo depende de la captación ambiental.</p></div><button class="secondary-button" id="resetCycle">Reiniciar ciclo</button></div>
+      <div class="water-page-grid">
+        <article class="panel large-tank-panel">
+          <div class="panel-heading"><h2>Nivel almacenado</h2><span class="pill active" id="waterStatePill">Captando</span></div>
+          <div class="horizontal-tank"><div id="horizontalLiquid"></div><strong id="horizontalLabel">8.6 L / 20 L</strong></div>
+          <div class="water-readings">
+            <div><label>Producción esperada</label><strong>20 L / 12 h</strong></div>
+            <div><label>Tasa de captación</label><strong>1.67 L/h</strong></div>
+            <div><label>Tiempo restante</label><strong id="waterTimeLeft">6 h 50 min</strong></div>
+            <div><label>Paro automático</label><strong id="automaticStop">Preparado</strong></div>
+          </div>
+        </article>
+        <article class="panel steps">
+          <h2>Secuencia del ciclo</h2>
+          <ol>
+            <li class="done">El ventilador impulsa aire húmedo.</li>
+            <li class="done">El condensador transforma vapor en agua.</li>
+            <li class="current" id="fillStep">El depósito acumula agua hasta 20 L.</li>
+            <li id="stopStep">El sensor detiene el sistema cuando está lleno.</li>
+            <li id="restartStep">Al usarse agua, inicia un nuevo ciclo.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- FERTIRRIGACIÓN -->
+    <section class="page" id="fertirrigacion">
+      <div class="section-header"><div><p class="eyebrow">NUTRICIÓN CONTROLADA</p><h2>Fertirrigación inteligente</h2><p>Los nutrientes se dosifican únicamente durante el riego, usando agua captada del depósito.</p></div><button class="primary-button compact" id="startFerti">Activar riego + nutrientes</button></div>
+      <div class="ferti-grid">
+        <article class="panel ferti-state">
+          <div class="panel-heading"><h2>Estado de aplicación</h2><span class="pill waiting" id="largeFertiPill">Inactiva</span></div>
+          <div class="ferti-route">
+            <div><span>♧</span><strong>Depósito</strong><small id="fertiTankReading">8.6 L</small></div>
+            <i></i>
+            <div><span>⚗</span><strong>Venturi</strong><small id="venturiState">En espera</small></div>
+            <i></i>
+            <div><span>🌱</span><strong>Cultivo</strong><small id="cropFertiState">Sin aplicación</small></div>
+          </div>
+          <p class="notice" id="fertiNotice">La fertirrigación permanece inactiva mientras no exista una orden de riego.</p>
+        </article>
+        <article class="panel reservoirs">
+          <h2>Depósitos de nutrientes</h2>
+          <div class="reservoir"><label>Nutriente A · Macronutrientes</label><strong id="tankA">100%</strong><div><i id="tankABar"></i></div><small id="dosedA">Aplicado: 0 mL</small></div>
+          <div class="reservoir b"><label>Nutriente B · Micronutrientes</label><strong id="tankB">100%</strong><div><i id="tankBBar"></i></div><small id="dosedB">Aplicado: 0 mL</small></div>
+        </article>
+        <article class="panel ferti-parameters">
+          <h2>Parámetros operativos</h2>
+          <div><span>EC objetivo</span><strong>1.2 mS/cm</strong></div>
+          <div><span>pH objetivo</span><strong>6.0 – 6.5</strong></div>
+          <div><span>Dosis por litro de agua</span><strong>4 mL A + 4 mL B</strong></div>
+          <div><span>Seguridad</span><strong>Se detiene con el riego</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ENERGÍA -->
+    <section class="page" id="energia">
+      <div class="section-header"><div><p class="eyebrow">ENERGÍA RENOVABLE</p><h2>Panel solar, baterías y conversor</h2><p>El conversor abastece al frigobar modificado utilizado para condensación.</p></div></div>
+      <div class="energy-page">
+        <article class="panel energy-route">
+          <h2>Flujo eléctrico</h2>
+          <div class="big-flow">
+            <div class="block active"><span>☀</span><strong>Panel solar</strong><small id="panelState">68 W</small></div>
+            <b></b>
+            <div class="block active"><span>▣</span><strong>Baterías</strong><small>2 × 12 V</small></div>
+            <b></b>
+            <div class="block active" id="converterBlock"><span>ϟ</span><strong>Conversor</strong><small id="converterState">Encendido</small></div>
+            <b></b>
+            <div class="block active" id="condenserBlock"><span>❄</span><strong>Condensador</strong><small id="energyCaptureState">Captando</small></div>
+          </div>
+        </article>
+        <article class="panel battery-card">
+          <h2>Respaldo energético</h2>
+          <div class="battery-item"><label>Batería 1 · 12 V</label><strong id="battery1">92%</strong><div><i id="battery1Bar"></i></div></div>
+          <div class="battery-item"><label>Batería 2 · 12 V</label><strong id="battery2">90%</strong><div><i id="battery2Bar"></i></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- RIEGO -->
+    <section class="page" id="riego">
+      <div class="section-header"><div><p class="eyebrow">APLICACIÓN POR GOTEO</p><h2>Riego inteligente</h2><p>Utiliza agua captada y puede dosificar nutrientes en la misma operación.</p></div><button class="primary-button compact" id="irrigateButton">Iniciar riego manual</button></div>
+      <div class="irrigation-grid">
+        <article class="panel">
+          <h2>Condición del suelo</h2>
+          <div class="soil-value"><strong id="soilLarge">48%</strong><span>Umbral de activación: 42%</span></div>
+          <div class="soil-progress"><i id="soilProgress"></i></div>
+          <p id="soilAction">Humedad adecuada. El sistema permanece en espera.</p>
+        </article>
+        <article class="panel">
+          <h2>Operación del riego</h2>
+          <div class="operation-list">
+            <div><label>Bomba</label><strong id="pumpState">Apagada</strong></div>
+            <div><label>Electroválvulas</label><strong id="valveState">Cerradas</strong></div>
+            <div><label>Caudal</label><strong id="irrigationFlow">0.0 L/min</strong></div>
+            <div><label>Agua aplicada</label><strong id="usedWater">0.0 L</strong></div>
+          </div>
+        </article>
+        <article class="panel crop-visual">
+          <h2>Línea de cultivo</h2>
+          <div class="dripline" id="dripline">
+            <div>🌱<i></i></div><div>🌿<i></i></div><div>🌱<i></i></div><div>🌿<i></i></div>
+          </div>
+          <p id="dripText">Goteo listo para activarse.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SENSORES -->
+    <section class="page" id="sensores">
+      <div class="section-header"><div><p class="eyebrow">LECTURAS</p><h2>Sensores del sistema</h2><p>Monitoreo de las variables necesarias para captación y riego.</p></div></div>
+      <div class="sensor-grid" id="sensorGrid"></div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="page" id="historial">
+      <div class="section-header"><div><p class="eyebrow">TRAZABILIDAD</p><h2>Historial de eventos</h2><p>Registro de cambios durante la operación del sistema.</p></div><button class="secondary-button" id="clearLog">Limpiar registro</button></div>
+      <article class="panel full-events">
+        <table class="history-table"><thead><tr><th>Hora</th><th>Módulo</th><th>Evento</th><th>Estado</th></tr></thead><tbody id="fullEvents"></tbody></table>
+      </article>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section class="page" id="configuracion">
+      <div class="section-header"><div><p class="eyebrow">AJUSTES</p><h2>Parámetros del prototipo</h2><p>Valores congruentes con el diseño actual de Rizhonix.</p></div></div>
+      <form class="settings panel" id="settingsForm">
+        <label>Capacidad del depósito<input value="20" disabled><small>Litros</small></label>
+        <label>Producción por ciclo<input value="20" disabled><small>Litros</small></label>
+        <label>Duración del ciclo<input value="12" disabled><small>Horas</small></label>
+        <label>Umbral de riego<input id="thresholdInput" type="number" value="42" min="30" max="60"><small>% humedad</small></label>
+        <label>Dosis de nutriente A<input id="doseAInput" type="number" value="4" min="0" max="20"><small>mL/L</small></label>
+        <label>Dosis de nutriente B<input id="doseBInput" type="number" value="4" min="0" max="20"><small>mL/L</small></label>
+        <button class="primary-button compact" type="submit">Guardar ajustes</button>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
